@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthProvider } from "../../../src/providers";
 import { Login } from "../../../src/routes/login/Login";
 import { ApiError, login, me } from "../../../src/services";
-import type { UserDto } from "../../../src/types";
 
 vi.mock("../../../src/services/auth");
 
