@@ -1,10 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AuthProvider } from "../../../src/providers";
 import { Login } from "../../../src/routes/login/Login";
 import { ApiError, login, me } from "../../../src/services";
+import type { UserDto } from "../../../src/types";
 
 vi.mock("../../../src/services/auth");
 
@@ -32,6 +33,8 @@ const fillAndSubmit = (email: string, password: string) => {
 
 describe("Login", () => {
   beforeEach(() => {
+    vi.mocked(login).mockReset();
+    vi.mocked(me).mockReset();
     vi.mocked(me).mockRejectedValue(new ApiError(401, "UNAUTHORIZED", "x"));
   });
 
@@ -68,10 +71,24 @@ describe("Login", () => {
     expect(await screen.findByText("Dashboard page")).toBeInTheDocument();
   });
 
+  it("disables the form while login is pending", async () => {
+    vi.mocked(login).mockReturnValue(new Promise(() => undefined));
+
+    renderLogin();
+    fillAndSubmit("admin@banco.org", "admin1234");
+
+    const submit = screen.getByRole("button", { name: "Ingresar" });
+
+    await waitFor(() => expect(submit).toBeDisabled());
+    expect(screen.getByLabelText("Email")).toBeDisabled();
+    expect(screen.getByLabelText("Contraseña")).toBeDisabled();
+  });
+
   it("shows an error message when credentials are invalid", async () => {
     vi.mocked(login).mockRejectedValue(
       new ApiError(401, "UNAUTHORIZED", "Invalid credentials"),
     );
+
     renderLogin();
 
     fillAndSubmit("admin@banco.org", "wrong-password");
@@ -79,5 +96,7 @@ describe("Login", () => {
     expect(
       await screen.findByText("Credenciales inválidas"),
     ).toBeInTheDocument();
+    expect(screen.getByLabelText("Email")).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Ingresar" })).toBeEnabled();
   });
 });
