@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AuthProvider } from "../../../src/providers";
 import { Login } from "../../../src/routes/login/Login";
-import { ApiError, login, me } from "../../../src/services";
+import { API_ERROR_CODES, ApiError, login, me } from "../../../src/services";
 
 vi.mock("../../../src/services/auth");
 
@@ -34,7 +34,9 @@ describe("Login", () => {
   beforeEach(() => {
     vi.mocked(login).mockReset();
     vi.mocked(me).mockReset();
-    vi.mocked(me).mockRejectedValue(new ApiError(401, "UNAUTHORIZED", "x"));
+    vi.mocked(me).mockRejectedValue(
+      new ApiError(401, API_ERROR_CODES.AUTH_REQUIRED, "x"),
+    );
   });
 
   it("shows the login screen", () => {
@@ -61,7 +63,11 @@ describe("Login", () => {
       id: "1",
       name: "Coordinator",
       email: "admin@banco.org",
+      phone: null,
       role: "coordinator",
+      active: true,
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
     });
     renderLogin();
 
@@ -85,7 +91,11 @@ describe("Login", () => {
 
   it("shows an error message when credentials are invalid", async () => {
     vi.mocked(login).mockRejectedValue(
-      new ApiError(401, "UNAUTHORIZED", "Invalid credentials"),
+      new ApiError(
+        401,
+        API_ERROR_CODES.INVALID_CREDENTIALS,
+        "Invalid credentials",
+      ),
     );
 
     renderLogin();

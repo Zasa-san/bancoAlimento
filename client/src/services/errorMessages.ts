@@ -1,0 +1,25 @@
+import { API_ERROR_CODES, ApiError } from "./errors";
+
+const ERROR_MESSAGES: Partial<Record<string, string>> = {
+  [API_ERROR_CODES.INVALID_CREDENTIALS]: "Credenciales inválidas",
+  [API_ERROR_CODES.EMAIL_IN_USE]: "El email ya está en uso",
+  [API_ERROR_CODES.LAST_COORDINATOR]:
+    "No se puede dejar el sistema sin un coordinador activo",
+  [API_ERROR_CODES.CURRENT_PASSWORD_REQUIRED]: "Ingresá tu contraseña actual",
+  [API_ERROR_CODES.INVALID_CURRENT_PASSWORD]:
+    "La contraseña actual es incorrecta",
+  [API_ERROR_CODES.USER_NOT_FOUND]: "Usuario no encontrado",
+  [API_ERROR_CODES.FORBIDDEN]: "No tenés permisos para realizar esta acción",
+  [API_ERROR_CODES.AUTH_REQUIRED]:
+    "Tu sesión expiró. Iniciá sesión nuevamente.",
+  [API_ERROR_CODES.INVALID_TOKEN]:
+    "Tu sesión expiró. Iniciá sesión nuevamente.",
+  [API_ERROR_CODES.INTERNAL]: "Ocurrió un error inesperado.",
+};
+
+const getErrorMessage = (error: unknown, fallback: string): string =>
+  error instanceof ApiError
+    ? (ERROR_MESSAGES[error.code] ?? fallback)
+    : fallback;
+
+export { getErrorMessage };

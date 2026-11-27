@@ -22,6 +22,7 @@ http.interceptors.response.use(undefined, (err: AxiosError<ApiErrorBody>) => {
       status,
       data?.error?.code ?? "UNKNOWN",
       data?.error?.message ?? "Error inesperado",
+      data?.error?.details ?? [],
     ),
   );
 });

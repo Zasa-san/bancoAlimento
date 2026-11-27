@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { useAuth } from "../../providers";
 import { type LoginInput, loginSchema } from "../../schemas";
-import { ApiError } from "../../services";
+import { getErrorMessage } from "../../services";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -16,6 +16,7 @@ const Login = () => {
 
   const handleSubmit = async (values: LoginInput) => {
     const parsed = loginSchema.safeParse(values);
+
     if (!parsed.success) {
       const { fieldErrors } = z.flattenError(parsed.error);
       form.setFields([
@@ -33,10 +34,9 @@ const Login = () => {
       await navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(
-        err instanceof ApiError && err.status === 401
-          ? "Credenciales inválidas"
-          : "No se pudo iniciar sesión. Intentá de nuevo.",
+        getErrorMessage(err, "No se pudo iniciar sesión. Intentá de nuevo."),
       );
+    } finally {
       setSubmitting(false);
     }
   };

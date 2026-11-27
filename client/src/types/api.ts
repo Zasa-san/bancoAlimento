@@ -1,9 +1,15 @@
+interface ApiErrorDetail {
+  code: string;
+  path: (string | number)[];
+  message: string;
+}
+
 interface ApiErrorBody {
   error: {
     code: string;
     message: string;
-    details?: unknown;
+    details?: ApiErrorDetail[];
   };
 }
 
-export type { ApiErrorBody };
+export type { ApiErrorBody, ApiErrorDetail };
