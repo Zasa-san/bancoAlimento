@@ -9,6 +9,7 @@ interface CreateUserInput {
   password: string;
   name?: string;
   role?: UserRole;
+  phone?: string | null;
   active?: boolean;
 }
 
@@ -17,11 +18,12 @@ const createUser = async ({
   password,
   name = "Test user",
   role = "coordinator",
+  phone = null,
   active = true,
 }: CreateUserInput) => {
   const passwordHash = await bcrypt.hash(password, 10);
 
-  return User.create({ name, email, passwordHash, role, active });
+  return User.create({ name, email, passwordHash, role, phone, active });
 };
 
 const loginAs = async (email: string, password: string): Promise<string> => {
@@ -31,4 +33,12 @@ const loginAs = async (email: string, password: string): Promise<string> => {
   return cookie.split(";")[0];
 };
 
-export { createUser, loginAs };
+const createSession = async (input: CreateUserInput) => {
+  const user = await createUser(input);
+  const cookie = await loginAs(input.email, input.password);
+
+  return { user, cookie };
+};
+
+export type { CreateUserInput };
+export { createSession, createUser, loginAs };

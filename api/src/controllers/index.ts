@@ -3,3 +3,12 @@ export {
   logoutController,
   meController,
 } from "./authentication.js";
+export {
+  changeOwnPasswordController,
+  createUserController,
+  deleteUserController,
+  getUserController,
+  listUsersController,
+  updateOwnProfileController,
+  updateUserController,
+} from "./users.js";
