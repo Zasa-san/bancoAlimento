@@ -72,6 +72,7 @@ Los logs se guardan en `{apiFolder}/logs`. Los logs son rotativos de 14 días, o
 | `yarn test`          | Tests con Vitest                |
 | `yarn test:watch`    | Tests con Vitest en modo watch  |
 | `yarn test:coverage` | Tests + coverage                |
+| `yarn typecheck`     | Chequeo de tipos (incluye tests) |
 
 ## Errores
 

@@ -13,7 +13,16 @@ const buildApp = (role: UserRole | undefined, allowed: UserRole[]) => {
     "/protected",
     (req, _res, next) => {
       if (role) {
-        req.user = { id: "1", name: "Test", email: "t@banco.org", role };
+        req.user = {
+          id: "1",
+          name: "Test",
+          email: "t@banco.org",
+          phone: null,
+          role,
+          active: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        };
       }
       next();
     },
