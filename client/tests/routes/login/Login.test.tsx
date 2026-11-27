@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthProvider } from "../../../src/providers";
 import { Login } from "../../../src/routes/login/Login";
 import { API_ERROR_CODES, ApiError, login, me } from "../../../src/services";
+import { buildUser } from "../../helpers/users";
 
 vi.mock("../../../src/services/auth");
 
@@ -59,16 +60,7 @@ describe("Login", () => {
   });
 
   it("navigates to the dashboard after a successful login", async () => {
-    vi.mocked(login).mockResolvedValue({
-      id: "1",
-      name: "Coordinator",
-      email: "admin@banco.org",
-      phone: null,
-      role: "coordinator",
-      active: true,
-      createdAt: "2026-01-01T00:00:00.000Z",
-      updatedAt: "2026-01-01T00:00:00.000Z",
-    });
+    vi.mocked(login).mockResolvedValue(buildUser());
     renderLogin();
 
     fillAndSubmit("admin@banco.org", "admin1234");

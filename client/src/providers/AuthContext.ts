@@ -8,6 +8,7 @@ interface AuthContextValue {
   loading: boolean;
   login: (input: LoginInput) => Promise<void>;
   logout: () => Promise<void>;
+  syncUser: (user: UserDto) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);

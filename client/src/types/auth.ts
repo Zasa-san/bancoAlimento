@@ -1,4 +1,6 @@
-type UserRole = "coordinator" | "volunteer";
+const USER_ROLES = ["coordinator", "volunteer"] as const;
+
+type UserRole = (typeof USER_ROLES)[number];
 
 interface UserDto {
   id: string;
@@ -12,3 +14,4 @@ interface UserDto {
 }
 
 export type { UserDto, UserRole };
+export { USER_ROLES };

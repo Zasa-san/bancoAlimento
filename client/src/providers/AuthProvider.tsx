@@ -1,4 +1,10 @@
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import {
   login as loginRequest,
@@ -23,6 +29,10 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
       .finally(() => setLoading(false));
   }, []);
 
+  const syncUser = useCallback((nextUser: UserDto) => {
+    setUser(nextUser);
+  }, []);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
@@ -38,8 +48,9 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
         }
         setUser(null);
       },
+      syncUser,
     }),
-    [user, loading],
+    [user, loading, syncUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

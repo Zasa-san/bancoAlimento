@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthProvider } from "../../src/providers";
 import { ProtectedRoute } from "../../src/routes/ProtectedRoute";
 import { me } from "../../src/services";
+import { buildUser } from "../helpers/users";
 
 vi.mock("../../src/services/auth");
 
@@ -42,19 +43,37 @@ describe("ProtectedRoute", () => {
   });
 
   it("renders the content when there is a session", async () => {
-    vi.mocked(me).mockResolvedValue({
-      id: "1",
-      name: "Coordinator",
-      email: "admin@banco.org",
-      phone: null,
-      role: "coordinator",
-      active: true,
-      createdAt: "2026-01-01T00:00:00.000Z",
-      updatedAt: "2026-01-01T00:00:00.000Z",
-    });
+    vi.mocked(me).mockResolvedValue(buildUser());
 
     renderAt();
 
     expect(await screen.findByText("Protected content")).toBeInTheDocument();
+  });
+
+  it("redirects a volunteer away from a coordinator route", async () => {
+    vi.mocked(me).mockResolvedValue(
+      buildUser({ role: "volunteer", email: "vol@banco.org" }),
+    );
+
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={["/users"]}>
+          <Routes>
+            <Route path="/dashboard" element={<div>Dashboard screen</div>} />
+            <Route
+              path="/users"
+              element={
+                <ProtectedRoute roles={["coordinator"]}>
+                  <div>Users content</div>
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>,
+    );
+
+    expect(await screen.findByText("Dashboard screen")).toBeInTheDocument();
+    expect(screen.queryByText("Users content")).not.toBeInTheDocument();
   });
 });

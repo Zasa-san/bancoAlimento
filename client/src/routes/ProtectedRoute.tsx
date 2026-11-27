@@ -3,12 +3,14 @@ import type { ReactNode } from "react";
 import { Navigate } from "react-router";
 
 import { useAuth } from "../providers";
+import type { UserRole } from "../types";
 
 interface ProtectedRouteProps {
   children: ReactNode;
+  roles?: UserRole[];
 }
 
-const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
+const ProtectedRoute = ({ children, roles }: ProtectedRouteProps) => {
   const { user, loading } = useAuth();
 
   if (loading) {
@@ -21,6 +23,10 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
 
   if (!user) {
     return <Navigate to="/" replace />;
+  }
+
+  if (roles && !roles.includes(user.role)) {
+    return <Navigate to="/dashboard" replace />;
   }
 
   return children;
