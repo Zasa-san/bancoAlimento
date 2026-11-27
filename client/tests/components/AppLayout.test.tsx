@@ -26,15 +26,23 @@ const renderLayout = () =>
     </ThemeProvider>,
   );
 
+const openNavigation = () =>
+  fireEvent.click(screen.getByRole("button", { name: "Menú" }));
+
 describe("AppLayout", () => {
   it("shows the users menu to a coordinator", async () => {
     vi.mocked(me).mockResolvedValue(buildUser());
 
     renderLayout();
 
-    expect(await screen.findByText("Dashboard content")).toBeInTheDocument();
-    expect(screen.getByText("Usuarios")).toBeInTheDocument();
-    expect(screen.getByText("Coordinator · Coordinador")).toBeInTheDocument();
+    expect(await screen.findByText("Banco de Alimentos")).toBeInTheDocument();
+    expect(screen.getByText("Dashboard content")).toBeInTheDocument();
+
+    openNavigation();
+
+    expect(await screen.findByText("Usuarios")).toBeInTheDocument();
+    expect(screen.getByText("Coordinator")).toBeInTheDocument();
+    expect(screen.getByText("Coordinador")).toBeInTheDocument();
 
     fireEvent.click(screen.getByText("Usuarios"));
 
@@ -52,8 +60,12 @@ describe("AppLayout", () => {
 
     renderLayout();
 
-    expect(await screen.findByText("Dashboard content")).toBeInTheDocument();
+    expect(await screen.findByText("Banco de Alimentos")).toBeInTheDocument();
+    expect(screen.getByText("Dashboard content")).toBeInTheDocument();
+
+    openNavigation();
+
     expect(screen.queryByText("Usuarios")).not.toBeInTheDocument();
-    expect(screen.getByText("Voluntario · Voluntario")).toBeInTheDocument();
+    expect(screen.getAllByText("Voluntario")).toHaveLength(2);
   });
 });
