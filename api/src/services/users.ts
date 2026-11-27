@@ -3,6 +3,7 @@ import { isValidObjectId, mongo } from "mongoose";
 import {
   BadRequestError,
   ConflictError,
+  ERROR_CODES,
   NotFoundError,
 } from "../errors/index.js";
 import { User } from "../models/index.js";
@@ -20,13 +21,13 @@ const isDuplicateKeyError = (err: unknown): boolean =>
 
 const findUserOrFail = async (id: string): Promise<UserDocument> => {
   if (!isValidObjectId(id)) {
-    throw new NotFoundError("User not found");
+    throw new NotFoundError("User not found", ERROR_CODES.USER_NOT_FOUND);
   }
 
   const user = await User.findById(id);
 
   if (!user) {
-    throw new NotFoundError("User not found");
+    throw new NotFoundError("User not found", ERROR_CODES.USER_NOT_FOUND);
   }
 
   return user;
@@ -42,7 +43,7 @@ const assertEmailAvailable = async (
   });
 
   if (existing) {
-    throw new ConflictError("Email already in use");
+    throw new ConflictError("Email already in use", ERROR_CODES.EMAIL_IN_USE);
   }
 };
 
@@ -67,7 +68,10 @@ const assertNotLastActiveCoordinator = async (
   });
 
   if (otherActiveCoordinators === 0) {
-    throw new ConflictError("Cannot remove the last active coordinator");
+    throw new ConflictError(
+      "Cannot remove the last active coordinator",
+      ERROR_CODES.LAST_COORDINATOR,
+    );
   }
 };
 
@@ -93,7 +97,7 @@ const createUser = async (input: CreateUserInput): Promise<UserDocument> => {
     });
   } catch (err) {
     if (isDuplicateKeyError(err)) {
-      throw new ConflictError("Email already in use");
+      throw new ConflictError("Email already in use", ERROR_CODES.EMAIL_IN_USE);
     }
 
     throw err;
@@ -110,7 +114,10 @@ const updateUser = async (
 
   if (input.password && isSelf) {
     if (!input.currentPassword) {
-      throw new BadRequestError("Current password is required");
+      throw new BadRequestError(
+        "Current password is required",
+        ERROR_CODES.CURRENT_PASSWORD_REQUIRED,
+      );
     }
 
     const validPassword = await bcrypt.compare(
@@ -119,7 +126,10 @@ const updateUser = async (
     );
 
     if (!validPassword) {
-      throw new BadRequestError("Current password is incorrect");
+      throw new BadRequestError(
+        "Current password is incorrect",
+        ERROR_CODES.INVALID_CURRENT_PASSWORD,
+      );
     }
   }
 
@@ -161,7 +171,7 @@ const updateUser = async (
     await user.save();
   } catch (err) {
     if (isDuplicateKeyError(err)) {
-      throw new ConflictError("Email already in use");
+      throw new ConflictError("Email already in use", ERROR_CODES.EMAIL_IN_USE);
     }
 
     throw err;
@@ -202,7 +212,10 @@ const changeOwnPassword = async (
   );
 
   if (!validPassword) {
-    throw new BadRequestError("Current password is incorrect");
+    throw new BadRequestError(
+      "Current password is incorrect",
+      ERROR_CODES.INVALID_CURRENT_PASSWORD,
+    );
   }
 
   user.passwordHash = await bcrypt.hash(newPassword, 10);

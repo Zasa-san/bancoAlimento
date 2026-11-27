@@ -44,7 +44,7 @@ describe("POST /auth/login", () => {
       .send({ email: "coord@banco.org", password: "wrong-password" });
 
     expect(res.status).toBe(401);
-    expect(res.body.error.code).toBe("UNAUTHORIZED");
+    expect(res.body.error.code).toBe("INVALID_CREDENTIALS");
   });
 
   it("Returns 401 when the user does not exist", async () => {
@@ -53,7 +53,7 @@ describe("POST /auth/login", () => {
       .send({ email: "nobody@banco.org", password: "secret123" });
 
     expect(res.status).toBe(401);
-    expect(res.body.error.code).toBe("UNAUTHORIZED");
+    expect(res.body.error.code).toBe("INVALID_CREDENTIALS");
   });
 
   it("Returns 401 when the user is inactive", async () => {
@@ -68,7 +68,7 @@ describe("POST /auth/login", () => {
       .send({ email: "coord@banco.org", password: "secret123" });
 
     expect(res.status).toBe(401);
-    expect(res.body.error.code).toBe("UNAUTHORIZED");
+    expect(res.body.error.code).toBe("INVALID_CREDENTIALS");
   });
 
   it("Returns 400 with an invalid body", async () => {
@@ -100,7 +100,7 @@ describe("GET /auth/me", () => {
     const res = await request(app).get("/auth/me");
 
     expect(res.status).toBe(401);
-    expect(res.body.error.code).toBe("UNAUTHORIZED");
+    expect(res.body.error.code).toBe("AUTH_REQUIRED");
   });
 
   it("Returns 401 with a malformed token", async () => {
@@ -109,7 +109,7 @@ describe("GET /auth/me", () => {
       .set("Cookie", `${envData.AUTH_COOKIE_NAME}=basura`);
 
     expect(res.status).toBe(401);
-    expect(res.body.error.code).toBe("UNAUTHORIZED");
+    expect(res.body.error.code).toBe("INVALID_TOKEN");
   });
 
   it("Returns 401 with an expired token", async () => {
@@ -128,7 +128,7 @@ describe("GET /auth/me", () => {
       .set("Cookie", `${envData.AUTH_COOKIE_NAME}=${expired}`);
 
     expect(res.status).toBe(401);
-    expect(res.body.error.code).toBe("UNAUTHORIZED");
+    expect(res.body.error.code).toBe("INVALID_TOKEN");
   });
 
   it("Returns 401 when the user was deactivated after login", async () => {
@@ -139,7 +139,7 @@ describe("GET /auth/me", () => {
     const res = await request(app).get("/auth/me").set("Cookie", cookie);
 
     expect(res.status).toBe(401);
-    expect(res.body.error.code).toBe("UNAUTHORIZED");
+    expect(res.body.error.code).toBe("INVALID_TOKEN");
   });
 });
 
@@ -160,6 +160,6 @@ describe("POST /auth/logout", () => {
     const res = await request(app).post("/auth/logout");
 
     expect(res.status).toBe(401);
-    expect(res.body.error.code).toBe("UNAUTHORIZED");
+    expect(res.body.error.code).toBe("AUTH_REQUIRED");
   });
 });

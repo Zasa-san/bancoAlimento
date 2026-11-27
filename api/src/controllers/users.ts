@@ -1,6 +1,6 @@
 import type { Request, RequestHandler } from "express";
 
-import { UnauthorizedError } from "../errors/index.js";
+import { ERROR_CODES, UnauthorizedError } from "../errors/index.js";
 import type {
   ChangePasswordInput,
   CreateUserInput,
@@ -21,7 +21,10 @@ import type { UserDto } from "../types/index.js";
 
 const getActor = (req: Request): UserDto => {
   if (!req.user) {
-    throw new UnauthorizedError("Authentication required");
+    throw new UnauthorizedError(
+      "Authentication required",
+      ERROR_CODES.AUTH_REQUIRED,
+    );
   }
 
   return req.user;

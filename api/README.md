@@ -72,3 +72,58 @@ Los logs se guardan en `{apiFolder}/logs`. Los logs son rotativos de 14 días, o
 | `yarn test`          | Tests con Vitest                |
 | `yarn test:watch`    | Tests con Vitest en modo watch  |
 | `yarn test:coverage` | Tests + coverage                |
+
+## Errores
+
+Las respuestas de error tienen esta forma:
+
+```json
+{
+  "error": {
+    "code": "EMAIL_IN_USE",
+    "message": "Email already in use"
+  }
+}
+```
+
+Los `code` son estables y están en inglés. El cliente debe traducirlos para mostrar los mensajes al usuario. Los `message` son mensajes por defecto para desarrollo, logs o fallback.
+
+### Códigos principales
+
+| Código | HTTP |
+| --- | --- |
+| `VALIDATION` | 400 |
+| `BAD_REQUEST` | 400 |
+| `CURRENT_PASSWORD_REQUIRED` | 400 |
+| `INVALID_CURRENT_PASSWORD` | 400 |
+| `AUTH_REQUIRED` | 401 |
+| `INVALID_TOKEN` | 401 |
+| `INVALID_CREDENTIALS` | 401 |
+| `UNAUTHORIZED` | 401 |
+| `FORBIDDEN` | 403 |
+| `USER_NOT_FOUND` | 404 |
+| `NOT_FOUND` | 404 |
+| `EMAIL_IN_USE` | 409 |
+| `LAST_COORDINATOR` | 409 |
+| `CONFLICT` | 409 |
+| `INTERNAL` | 500 |
+
+Los errores de validación usan `code: "VALIDATION"` y devuelven los issues de Zod en `details`, con `code`, `path` y `message` en inglés:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION",
+    "message": "Validation failed",
+    "details": [
+      {
+        "code": "invalid_format",
+        "path": ["email"],
+        "message": "Invalid email address"
+      }
+    ]
+  }
+}
+```
+
+El cliente debe validar los formularios por su cuenta. Estos detalles son solo un fallback y no están pensados para mostrarse directamente.

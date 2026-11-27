@@ -46,7 +46,7 @@ describe("password changes", () => {
       .send({ currentPassword: "wrong-password", newPassword: NEW_PASSWORD });
 
     expect(res.status).toBe(400);
-    expect(res.body.error.code).toBe("BAD_REQUEST");
+    expect(res.body.error.code).toBe("INVALID_CURRENT_PASSWORD");
 
     const login = await request(app)
       .post("/auth/login")
@@ -113,9 +113,9 @@ describe("password changes", () => {
       .send({ password: NEW_PASSWORD, currentPassword: "wrong-password" });
 
     expect(withoutCurrent.status).toBe(400);
-    expect(withoutCurrent.body.error.code).toBe("BAD_REQUEST");
+    expect(withoutCurrent.body.error.code).toBe("CURRENT_PASSWORD_REQUIRED");
     expect(wrongCurrent.status).toBe(400);
-    expect(wrongCurrent.body.error.code).toBe("BAD_REQUEST");
+    expect(wrongCurrent.body.error.code).toBe("INVALID_CURRENT_PASSWORD");
 
     const valid = await request(app)
       .patch(url)

@@ -27,7 +27,7 @@ describe("last active coordinator protection", () => {
       .send({ role: "volunteer" });
 
     expect(res.status).toBe(409);
-    expect(res.body.error.code).toBe("CONFLICT");
+    expect(res.body.error.code).toBe("LAST_COORDINATOR");
   });
 
   it("prevents deactivating the last active coordinator", async () => {
@@ -37,7 +37,7 @@ describe("last active coordinator protection", () => {
       .send({ active: false });
 
     expect(res.status).toBe(409);
-    expect(res.body.error.code).toBe("CONFLICT");
+    expect(res.body.error.code).toBe("LAST_COORDINATOR");
   });
 
   it("prevents deleting the last active coordinator", async () => {
@@ -46,7 +46,7 @@ describe("last active coordinator protection", () => {
       .set("Cookie", cookie);
 
     expect(res.status).toBe(409);
-    expect(res.body.error.code).toBe("CONFLICT");
+    expect(res.body.error.code).toBe("LAST_COORDINATOR");
   });
 
   it("allows editing the last active coordinator's data", async () => {
@@ -101,6 +101,6 @@ describe("last active coordinator protection", () => {
       .send({ role: "volunteer" });
 
     expect(res.status).toBe(409);
-    expect(res.body.error.code).toBe("CONFLICT");
+    expect(res.body.error.code).toBe("LAST_COORDINATOR");
   });
 });

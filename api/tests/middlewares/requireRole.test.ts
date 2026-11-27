@@ -52,6 +52,6 @@ describe("requireRole", () => {
     );
 
     expect(res.status).toBe(401);
-    expect(res.body.error.code).toBe("UNAUTHORIZED");
+    expect(res.body.error.code).toBe("AUTH_REQUIRED");
   });
 });

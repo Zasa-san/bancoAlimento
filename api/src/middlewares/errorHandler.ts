@@ -2,15 +2,19 @@ import type { ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
 
 import { logger } from "../config/index.js";
-import { AppError } from "../errors/index.js";
+import { AppError, ERROR_CODES } from "../errors/index.js";
 
 const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof ZodError) {
     res.status(400).json({
       error: {
-        code: "VALIDATION",
-        message: "Validation error",
-        details: err.issues,
+        code: ERROR_CODES.VALIDATION,
+        message: "Validation failed",
+        details: err.issues.map(({ code, path, message }) => ({
+          code,
+          path,
+          message,
+        })),
       },
     });
     return;
@@ -25,9 +29,12 @@ const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
 
   logger.error("Unhandled error", err);
 
-  res
-    .status(500)
-    .json({ error: { code: "INTERNAL", message: "Internal server error" } });
+  res.status(500).json({
+    error: {
+      code: ERROR_CODES.INTERNAL,
+      message: "Internal server error",
+    },
+  });
 };
 
 export { errorHandler };

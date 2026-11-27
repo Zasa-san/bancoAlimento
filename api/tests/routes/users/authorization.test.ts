@@ -23,7 +23,7 @@ describe("users authorization", () => {
 
     for (const res of responses) {
       expect(res.status).toBe(401);
-      expect(res.body.error.code).toBe("UNAUTHORIZED");
+      expect(res.body.error.code).toBe("AUTH_REQUIRED");
     }
   });
 
@@ -82,7 +82,7 @@ describe("users authorization", () => {
       .set("Cookie", volunteer.cookie);
 
     expect(res.status).toBe(401);
-    expect(res.body.error.code).toBe("UNAUTHORIZED");
+    expect(res.body.error.code).toBe("INVALID_TOKEN");
   });
 
   it("invalidates the session when the user is deleted", async () => {
@@ -105,7 +105,7 @@ describe("users authorization", () => {
       .set("Cookie", volunteer.cookie);
 
     expect(res.status).toBe(401);
-    expect(res.body.error.code).toBe("UNAUTHORIZED");
+    expect(res.body.error.code).toBe("INVALID_TOKEN");
   });
 
   it("applies a role change to existing sessions", async () => {

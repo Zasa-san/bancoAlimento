@@ -1,8 +1,12 @@
 import { AppError } from "./AppError.js";
+import { ERROR_CODES, type ErrorCode } from "./codes.js";
 
 class BadRequestError extends AppError {
-  constructor(message = "Bad request") {
-    super(message, 400, "BAD_REQUEST");
+  constructor(
+    message = "Bad request",
+    code: ErrorCode = ERROR_CODES.BAD_REQUEST,
+  ) {
+    super(message, 400, code);
   }
 }
 

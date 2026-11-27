@@ -59,7 +59,7 @@ describe("coordinator user CRUD", () => {
     });
 
     expect(res.status).toBe(409);
-    expect(res.body.error.code).toBe("CONFLICT");
+    expect(res.body.error.code).toBe("EMAIL_IN_USE");
   });
 
   it("returns 400 with an invalid body", async () => {
@@ -133,9 +133,9 @@ describe("coordinator user CRUD", () => {
       .set("Cookie", cookie);
 
     expect(invalid.status).toBe(404);
-    expect(invalid.body.error.code).toBe("NOT_FOUND");
+    expect(invalid.body.error.code).toBe("USER_NOT_FOUND");
     expect(missing.status).toBe(404);
-    expect(missing.body.error.code).toBe("NOT_FOUND");
+    expect(missing.body.error.code).toBe("USER_NOT_FOUND");
   });
 
   it("updates any field of another user", async () => {
@@ -195,7 +195,7 @@ describe("coordinator user CRUD", () => {
       .send({ email: second.email });
 
     expect(res.status).toBe(409);
-    expect(res.body.error.code).toBe("CONFLICT");
+    expect(res.body.error.code).toBe("EMAIL_IN_USE");
   });
 
   it("returns 400 with an empty update", async () => {
