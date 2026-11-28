@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import request from "supertest";
 
 import { app } from "../../src/app.js";
+import { Product, type ProductUnit } from "../../src/models/Product.js";
 import { User, type UserRole } from "../../src/models/User.js";
 
 interface CreateUserInput {
@@ -40,5 +41,17 @@ const createSession = async (input: CreateUserInput) => {
   return { user, cookie };
 };
 
-export type { CreateUserInput };
-export { createSession, createUser, loginAs };
+interface CreateProductInput {
+  name?: string;
+  unit?: ProductUnit;
+  active?: boolean;
+}
+
+const createProduct = async ({
+  name = "Test product",
+  unit = "unit",
+  active = true,
+}: CreateProductInput = {}) => Product.create({ name, unit, active });
+
+export type { CreateProductInput, CreateUserInput };
+export { createSession, createUser, createProduct, loginAs };
