@@ -1,16 +1,11 @@
 import { Form, Input, Select, Switch } from "antd";
 import type { ReactNode } from "react";
 
-import { USER_ROLES, type UserRole } from "../../types";
-
-const ROLE_LABELS: Record<UserRole, string> = {
-  coordinator: "Coordinador",
-  volunteer: "Voluntario",
-};
+import { USER_ROLE_LABELS, USER_ROLES } from "../../types";
 
 const ROLE_OPTIONS = USER_ROLES.map((role) => ({
   value: role,
-  label: ROLE_LABELS[role],
+  label: USER_ROLE_LABELS[role],
 }));
 
 interface UserFieldsProps {

@@ -2,12 +2,7 @@ import { Button, Flex, Typography } from "antd";
 import { useNavigate } from "react-router";
 
 import { useAuth } from "../providers";
-import type { UserRole } from "../types";
-
-const ROLE_LABELS: Record<UserRole, string> = {
-  coordinator: "Coordinador",
-  volunteer: "Voluntario",
-};
+import { USER_ROLE_LABELS } from "../types";
 
 const UserCard = () => {
   const { user, logout } = useAuth();
@@ -24,7 +19,7 @@ const UserCard = () => {
         {user?.name}
       </Typography.Text>
       <Typography.Text style={{ color: "rgba(255, 255, 255, 0.65)" }}>
-        {user ? ROLE_LABELS[user.role] : null}
+        {user ? USER_ROLE_LABELS[user.role] : null}
       </Typography.Text>
       <Button block onClick={handleLogout}>
         Cerrar sesión

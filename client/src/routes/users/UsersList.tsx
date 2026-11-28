@@ -20,12 +20,7 @@ import {
   listUsers,
   updateUser,
 } from "../../services";
-import type { UserDto, UserRole } from "../../types";
-
-const ROLE_LABELS: Record<UserRole, string> = {
-  coordinator: "Coordinador",
-  volunteer: "Voluntario",
-};
+import { USER_ROLE_LABELS, type UserDto, type UserRole } from "../../types";
 
 const UsersList = () => {
   const navigate = useNavigate();
@@ -108,7 +103,7 @@ const UsersList = () => {
       dataIndex: "role",
       render: (role: UserRole) => (
         <Tag color={role === "coordinator" ? "blue" : "default"}>
-          {ROLE_LABELS[role]}
+          {USER_ROLE_LABELS[role]}
         </Tag>
       ),
     },
