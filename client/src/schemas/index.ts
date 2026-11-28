@@ -1,5 +1,11 @@
 export { type LoginInput, loginSchema } from "./auth";
 export {
+  productFormSchema,
+  type ProductFormValues,
+  type ProductInput,
+  type UpdateProductPayload,
+} from "./products";
+export {
   type ChangePasswordFormValues,
   type ChangePasswordInput,
   changePasswordSchema,

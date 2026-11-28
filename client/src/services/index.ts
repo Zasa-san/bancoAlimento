@@ -4,6 +4,13 @@ export { API_ERROR_CODES, ApiError, type ApiErrorCode } from "./errors";
 export { getFormErrorMessage, setZodFieldErrors } from "./formErrors";
 export { http } from "./http";
 export {
+  createProduct,
+  deleteProduct,
+  getProduct,
+  listProducts,
+  updateProduct,
+} from "./products";
+export {
   changePassword,
   createUser,
   deleteUser,

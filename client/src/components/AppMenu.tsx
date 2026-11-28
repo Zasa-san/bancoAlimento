@@ -37,7 +37,7 @@ const AppMenu = ({ onNavigate }: AppMenuProps) => {
   const navigate = useNavigate();
 
   const selectedKey =
-    MENU_ITEMS.find((item) => location.pathname.startsWith(item.key)) ??
+    MENU_ITEMS.find((item) => location.pathname.startsWith(item.key))?.key ??
     location.pathname;
 
   const items: MenuProps["items"] = MENU_ITEMS.flatMap(

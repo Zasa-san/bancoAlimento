@@ -41,11 +41,11 @@ const UserEdit = () => {
       return;
     }
 
-    let active = true;
+    let ignore = true;
 
     getUser(id)
       .then((user) => {
-        if (!active) {
+        if (!ignore) {
           return;
         }
 
@@ -58,18 +58,18 @@ const UserEdit = () => {
         });
       })
       .catch((err) => {
-        if (active) {
+        if (ignore) {
           setLoadError(getErrorMessage(err, "No se pudo cargar el usuario."));
         }
       })
       .finally(() => {
-        if (active) {
+        if (ignore) {
           setLoading(false);
         }
       });
 
     return () => {
-      active = false;
+      ignore = false;
     };
   }, [id, form]);
 

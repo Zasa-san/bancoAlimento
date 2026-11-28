@@ -9,6 +9,8 @@ const ERROR_MESSAGES: Partial<Record<string, string>> = {
   [API_ERROR_CODES.INVALID_CURRENT_PASSWORD]:
     "La contraseña actual es incorrecta",
   [API_ERROR_CODES.USER_NOT_FOUND]: "Usuario no encontrado",
+  [API_ERROR_CODES.PRODUCT_NOT_FOUND]: "Producto no encontrado",
+  [API_ERROR_CODES.PRODUCT_NAME_IN_USE]: "Ya existe un producto con ese nombre",
   [API_ERROR_CODES.FORBIDDEN]: "No tenés permisos para realizar esta acción",
   [API_ERROR_CODES.AUTH_REQUIRED]:
     "Tu sesión expiró. Iniciá sesión nuevamente.",

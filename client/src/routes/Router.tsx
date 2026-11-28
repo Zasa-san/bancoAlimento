@@ -7,6 +7,7 @@ import {
 import { AppLayout } from "../components";
 import { Dashboard } from "./dashboard";
 import { Login } from "./login";
+import { ProductCreate, ProductEdit, ProductsList } from "./products";
 import { Profile } from "./profile";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { UserCreate, UserEdit, UsersList } from "./users";
@@ -44,6 +45,30 @@ const Router = createBrowserRouter(
         element={
           <ProtectedRoute roles={["coordinator"]}>
             <UserEdit />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/products"
+        element={
+          <ProtectedRoute roles={["coordinator"]}>
+            <ProductsList />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/products/new"
+        element={
+          <ProtectedRoute roles={["coordinator"]}>
+            <ProductCreate />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/products/:id/edit"
+        element={
+          <ProtectedRoute roles={["coordinator"]}>
+            <ProductEdit />
           </ProtectedRoute>
         }
       />
