@@ -1,5 +1,13 @@
 export { type LoginInput, loginSchema } from "./auth";
 export {
+  type StockInFormValues,
+  type StockInInput,
+  stockInSchema,
+  type StockOutFormValues,
+  type StockOutInput,
+  stockOutSchema,
+} from "./movements";
+export {
   productFormSchema,
   type ProductFormValues,
   type ProductInput,

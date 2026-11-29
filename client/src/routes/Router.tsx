@@ -7,9 +7,11 @@ import {
 import { AppLayout } from "../components";
 import { Dashboard } from "./dashboard";
 import { Login } from "./login";
+import { MovementsList } from "./movements";
 import { ProductCreate, ProductEdit, ProductsList } from "./products";
 import { Profile } from "./profile";
 import { ProtectedRoute } from "./ProtectedRoute";
+import { StockDetail, StockIn, StockList, StockOut } from "./stock";
 import { UserCreate, UserEdit, UsersList } from "./users";
 
 const Router = createBrowserRouter(
@@ -69,6 +71,46 @@ const Router = createBrowserRouter(
         element={
           <ProtectedRoute roles={["coordinator"]}>
             <ProductEdit />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/stock"
+        element={
+          <ProtectedRoute>
+            <StockList />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/stock/in"
+        element={
+          <ProtectedRoute>
+            <StockIn />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/stock/out"
+        element={
+          <ProtectedRoute roles={["coordinator"]}>
+            <StockOut />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/stock/:productId"
+        element={
+          <ProtectedRoute>
+            <StockDetail />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/movements"
+        element={
+          <ProtectedRoute>
+            <MovementsList />
           </ProtectedRoute>
         }
       />

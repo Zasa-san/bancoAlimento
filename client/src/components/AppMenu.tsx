@@ -24,6 +24,8 @@ const MENU_ITEMS: AppMenuItem[] = [
     label: "Productos",
     needsAuthorization: ["coordinator"],
   },
+  { key: "/stock", label: "Stock" },
+  { key: "/movements", label: "Movimientos" },
   { key: "/profile", label: "Mi perfil" },
 ];
 
