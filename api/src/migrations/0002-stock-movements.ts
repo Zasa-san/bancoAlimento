@@ -129,7 +129,7 @@ const up = async (): Promise<void> => {
       ...expiryForOffset(movement.monthOffset),
       reason: movement.reason,
       notes: movement.notes ?? null,
-      createdBy: coordinator._id,
+      createdByEmail: coordinator.email,
     };
   });
 

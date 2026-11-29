@@ -24,7 +24,7 @@ interface StockMovementAttributes {
   expiryMonth: string;
   reason: StockMovementReason;
   notes?: string | null;
-  createdBy: Types.ObjectId;
+  createdByEmail: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -51,7 +51,12 @@ const stockMovementSchema = new Schema<StockMovementAttributes>(
     expiryMonth: { type: String, required: true },
     reason: { type: String, enum: STOCK_MOVEMENT_REASONS, required: true },
     notes: { type: String, trim: true, maxlength: 500, default: null },
-    createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    createdByEmail: {
+      type: String,
+      required: true,
+      lowercase: true,
+      trim: true,
+    },
   },
   { timestamps: true },
 );

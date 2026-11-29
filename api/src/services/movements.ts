@@ -25,7 +25,7 @@ interface MovementData {
   expiryMonth: string;
   reason: StockMovementReason;
   notes: string | null;
-  createdBy: string;
+  createdByEmail: string;
 }
 
 interface LeanMovement {
@@ -38,7 +38,7 @@ interface LeanMovement {
   notes: string | null;
   createdAt: Date;
   product: { _id: Types.ObjectId; name: string; unit: ProductUnit };
-  createdBy: { _id: Types.ObjectId; name: string };
+  createdByEmail: string;
 }
 
 const toStockMovementDto = (movement: LeanMovement): StockMovementDto => ({
@@ -54,10 +54,7 @@ const toStockMovementDto = (movement: LeanMovement): StockMovementDto => ({
     name: movement.product.name,
     unit: movement.product.unit,
   },
-  createdBy: {
-    id: movement.createdBy._id.toString(),
-    name: movement.createdBy.name,
-  },
+  createdBy: movement.createdByEmail,
   createdAt: movement.createdAt,
 });
 
@@ -71,7 +68,6 @@ const findMovementDtos = async (
     .skip(options.skip ?? 0)
     .limit(options.limit ?? 0)
     .populate("product", "name unit")
-    .populate("createdBy", "name")
     .lean<LeanMovement[]>();
 
   return movements.map(toStockMovementDto);
@@ -88,7 +84,7 @@ const toMovementData = (
   product: ProductDocument,
   type: StockMovementType,
   reason: StockMovementReason,
-  actorId: string,
+  actorEmail: string,
 ): MovementData => ({
   type,
   product: product._id,
@@ -97,12 +93,12 @@ const toMovementData = (
   expiryMonth: input.expiryDate.slice(0, 7),
   reason,
   notes: input.notes ?? null,
-  createdBy: actorId,
+  createdByEmail: actorEmail,
 });
 
 const createIngress = async (
   input: CreateStockInInput,
-  actorId: string,
+  actorEmail: string,
 ): Promise<StockMovementDto> => {
   const expiryMonth = input.expiryDate.slice(0, 7);
   let movementId = "";
@@ -137,7 +133,7 @@ const createIngress = async (
       );
 
       const [movement] = await StockMovement.create(
-        [toMovementData(input, product, "in", "donation", actorId)],
+        [toMovementData(input, product, "in", "donation", actorEmail)],
         { session },
       );
 
@@ -152,7 +148,7 @@ const createIngress = async (
 
 const createEgress = async (
   input: CreateStockOutInput,
-  actorId: string,
+  actorEmail: string,
 ): Promise<StockMovementDto> => {
   const expiryMonth = input.expiryDate.slice(0, 7);
   let movementId = "";
@@ -204,7 +200,7 @@ const createEgress = async (
       }
 
       const [movement] = await StockMovement.create(
-        [toMovementData(input, product, "out", input.reason, actorId)],
+        [toMovementData(input, product, "out", input.reason, actorEmail)],
         { session },
       );
 

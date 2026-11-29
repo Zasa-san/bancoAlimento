@@ -13,7 +13,7 @@ interface StockMovementDto {
   reason: StockMovementReason;
   notes: string | null;
   product: { id: string; name: string; unit: ProductUnit };
-  createdBy: { id: string; name: string };
+  createdBy: string;
   createdAt: Date;
 }
 

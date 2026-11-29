@@ -49,7 +49,7 @@ describe("stock movements creation", () => {
       reason: "donation",
       notes: "Donación de empresa local",
       product: { id: product.id, name: "Arroz", unit: "kg" },
-      createdBy: { id: userId, name: "Test user" },
+      createdBy: "coord@banco.org",
     });
 
     expect(await StockMovement.countDocuments()).toBe(1);
@@ -72,7 +72,7 @@ describe("stock movements creation", () => {
       });
 
     expect(res.status).toBe(201);
-    expect(res.body.movement.createdBy.id).toBe(volunteer.user.id);
+    expect(res.body.movement.createdBy).toBe(volunteer.user.email);
   });
 
   it("rejects ingress for an inactive product", async () => {

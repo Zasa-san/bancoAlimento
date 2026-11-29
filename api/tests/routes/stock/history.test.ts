@@ -47,7 +47,7 @@ describe("stock movements history", () => {
       reason: "donation",
       notes: "Primera donación",
       product: { id: arroz.id, name: "Arroz", unit: "kg" },
-      createdBy: { id: userId, name: "Test user" },
+      createdBy: "coord@banco.org",
     });
   });
 
@@ -118,6 +118,41 @@ describe("stock movements history", () => {
         (movement: { quantity: number }) => movement.quantity,
       ),
     ).toEqual([1, 2, 3]);
+  });
+
+  it("keeps the actor email after the user is deleted", async () => {
+    const volunteer = await createSession({
+      name: "Voluntario Borrado",
+      email: "borrado@banco.org",
+      password: PASSWORD,
+      role: "volunteer",
+    });
+
+    await request(app)
+      .post("/movements/in")
+      .set("Cookie", volunteer.cookie)
+      .send({
+        product: arroz.id,
+        quantity: 5,
+        expiryDate: `${monthFromNow(2)}-10`,
+      });
+
+    const deletion = await request(app)
+      .delete(`/users/${volunteer.user.id}`)
+      .set("Cookie", cookie);
+
+    expect(deletion.status).toBe(204);
+
+    const res = await request(app).get("/movements").set("Cookie", cookie);
+
+    expect(res.status).toBe(200);
+
+    const movement = res.body.movements.find(
+      (item: { createdBy: string }) => item.createdBy === "borrado@banco.org",
+    );
+
+    expect(movement).toBeDefined();
+    expect(movement.createdBy).toBe("borrado@banco.org");
   });
 
   it("allows volunteers to read the history", async () => {

@@ -91,9 +91,10 @@ const createMovement = async ({
   notes = null,
 }: CreateMovementInput) => {
   const productDoc = await Product.findById(product);
+  const actor = await User.findById(createdBy);
 
-  if (!productDoc) {
-    throw new Error("Product not found for movement factory");
+  if (!productDoc || !actor) {
+    throw new Error("Product or user not found for movement factory");
   }
 
   const movement = await StockMovement.create({
@@ -104,7 +105,7 @@ const createMovement = async ({
     expiryMonth,
     reason: reason ?? (type === "in" ? "donation" : "loss"),
     notes,
-    createdBy,
+    createdByEmail: actor.email,
   });
 
   if (type === "in") {

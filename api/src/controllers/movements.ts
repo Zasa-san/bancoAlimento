@@ -15,7 +15,7 @@ import { getActor } from "./helpers.js";
 const createIngressController: RequestHandler = async (req, res) => {
   const actor = getActor(req);
   const input = req.body as CreateStockInInput;
-  const movement = await createIngress(input, actor.id);
+  const movement = await createIngress(input, actor.email);
 
   res.status(201).json({ movement });
 };
@@ -23,7 +23,7 @@ const createIngressController: RequestHandler = async (req, res) => {
 const createEgressController: RequestHandler = async (req, res) => {
   const actor = getActor(req);
   const input = req.body as CreateStockOutInput;
-  const movement = await createEgress(input, actor.id);
+  const movement = await createEgress(input, actor.email);
 
   res.status(201).json({ movement });
 };
