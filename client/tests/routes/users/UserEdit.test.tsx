@@ -38,6 +38,17 @@ describe("UserEdit", () => {
     );
   });
 
+  it("shows the email as read-only", async () => {
+    renderUserEdit();
+
+    const email = await screen.findByLabelText("Email");
+
+    expect(email).toBeDisabled();
+    expect(
+      screen.getByText("El email no se puede modificar."),
+    ).toBeInTheDocument();
+  });
+
   it("changes the password from the same edit form", async () => {
     renderUserEdit();
 
@@ -57,7 +68,6 @@ describe("UserEdit", () => {
     await waitFor(() =>
       expect(updateUser).toHaveBeenCalledWith("1", {
         name: "Coordinator",
-        email: "admin@banco.org",
         phone: null,
         role: "coordinator",
         active: true,
@@ -95,7 +105,6 @@ describe("UserEdit", () => {
     await waitFor(() =>
       expect(updateUser).toHaveBeenCalledWith("2", {
         name: "Voluntario",
-        email: "vol@banco.org",
         phone: null,
         role: "volunteer",
         active: true,
@@ -117,7 +126,6 @@ describe("UserEdit", () => {
     await waitFor(() =>
       expect(updateUser).toHaveBeenCalledWith("1", {
         name: "Coordinador actualizado",
-        email: "admin@banco.org",
         phone: null,
         role: "coordinator",
         active: true,

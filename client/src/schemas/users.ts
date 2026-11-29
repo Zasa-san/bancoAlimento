@@ -94,7 +94,9 @@ const changePasswordSchema = z
 type CreateUserFormValues = z.infer<typeof createUserSchema>;
 type CreateUserInput = Omit<CreateUserFormValues, "confirmPassword">;
 type UpdateUserFormValues = z.infer<typeof updateUserFormSchema>;
-type UpdateUserPayload = Partial<Omit<UpdateUserFormValues, "confirmPassword">>;
+type UpdateUserPayload = Partial<
+  Omit<UpdateUserFormValues, "confirmPassword" | "email">
+>;
 type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
 type ChangePasswordInput = Omit<ChangePasswordFormValues, "confirmPassword">;

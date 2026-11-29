@@ -133,10 +133,6 @@ const updateUser = async (
     }
   }
 
-  if (input.email !== undefined && input.email !== user.email) {
-    await assertEmailAvailable(input.email, user.id);
-  }
-
   await assertNotLastActiveCoordinator(
     user,
     input.role ?? user.role,
@@ -145,10 +141,6 @@ const updateUser = async (
 
   if (input.name !== undefined) {
     user.name = input.name;
-  }
-
-  if (input.email !== undefined) {
-    user.email = input.email;
   }
 
   if (input.phone !== undefined) {

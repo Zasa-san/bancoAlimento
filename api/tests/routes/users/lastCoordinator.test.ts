@@ -53,12 +53,12 @@ describe("last active coordinator protection", () => {
     const res = await request(app)
       .patch(`/users/${coordinatorId}`)
       .set("Cookie", cookie)
-      .send({ name: "Coordinador actualizado", email: "nuevo@banco.org" });
+      .send({ name: "Coordinador actualizado" });
 
     expect(res.status).toBe(200);
     expect(res.body.user).toMatchObject({
       name: "Coordinador actualizado",
-      email: "nuevo@banco.org",
+      email: "coord@banco.org",
       role: "coordinator",
       active: true,
     });

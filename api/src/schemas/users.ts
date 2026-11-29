@@ -22,7 +22,6 @@ const createUserSchema = z
 const updateUserSchema = z
   .object({
     name: nameSchema.optional(),
-    email: emailSchema.optional(),
     phone: phoneSchema.optional(),
     role: roleSchema.optional(),
     active: z.boolean().optional(),
@@ -32,7 +31,7 @@ const updateUserSchema = z
   .strict()
   .refine(
     (input) =>
-      ["name", "email", "phone", "role", "active", "password"].some(
+      ["name", "phone", "role", "active", "password"].some(
         (field) => field in input,
       ),
     { message: "At least one field is required" },

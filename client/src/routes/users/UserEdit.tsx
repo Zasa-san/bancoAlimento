@@ -98,7 +98,6 @@ const UserEdit = () => {
 
     const payload: UpdateUserPayload = {
       name: parsed.data.name,
-      email: parsed.data.email,
       phone: parsed.data.phone,
       role: parsed.data.role,
       active: parsed.data.active,
@@ -182,7 +181,7 @@ const UserEdit = () => {
             confirmPassword: "",
           }}
         >
-          <UserFields isSelf={id === currentUser?.id}>
+          <UserFields isSelf={id === currentUser?.id} emailReadOnly>
             {id === currentUser?.id && (
               <Form.Item name="currentPassword" label="Contraseña actual">
                 <Input.Password autoComplete="current-password" />

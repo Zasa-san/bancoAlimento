@@ -138,7 +138,7 @@ describe("coordinator user CRUD", () => {
     expect(missing.body.error.code).toBe("USER_NOT_FOUND");
   });
 
-  it("updates any field of another user", async () => {
+  it("updates the editable fields of another user", async () => {
     const target = await createUser({
       name: "Original",
       email: "vol@banco.org",
@@ -151,7 +151,6 @@ describe("coordinator user CRUD", () => {
       .set("Cookie", cookie)
       .send({
         name: "Actualizado",
-        email: "nuevo@banco.org",
         phone: "555-1234",
         role: "coordinator",
         active: true,
@@ -160,7 +159,7 @@ describe("coordinator user CRUD", () => {
     expect(res.status).toBe(200);
     expect(res.body.user).toMatchObject({
       name: "Actualizado",
-      email: "nuevo@banco.org",
+      email: "vol@banco.org",
       phone: "555-1234",
       role: "coordinator",
       active: true,
@@ -170,32 +169,31 @@ describe("coordinator user CRUD", () => {
 
     expect(stored).toMatchObject({
       name: "Actualizado",
-      email: "nuevo@banco.org",
+      email: "vol@banco.org",
       phone: "555-1234",
       role: "coordinator",
       active: true,
     });
   });
 
-  it("returns 409 when updating to an email already in use", async () => {
-    const first = await createUser({
-      email: "first@banco.org",
-      password: PASSWORD,
-      role: "volunteer",
-    });
-    const second = await createUser({
-      email: "second@banco.org",
+  it("rejects email changes", async () => {
+    const target = await createUser({
+      email: "vol@banco.org",
       password: PASSWORD,
       role: "volunteer",
     });
 
     const res = await request(app)
-      .patch(`/users/${first.id}`)
+      .patch(`/users/${target.id}`)
       .set("Cookie", cookie)
-      .send({ email: second.email });
+      .send({ email: "nuevo@banco.org" });
 
-    expect(res.status).toBe(409);
-    expect(res.body.error.code).toBe("EMAIL_IN_USE");
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("VALIDATION");
+
+    const stored = await User.findById(target.id);
+
+    expect(stored?.email).toBe("vol@banco.org");
   });
 
   it("returns 400 with an empty update", async () => {

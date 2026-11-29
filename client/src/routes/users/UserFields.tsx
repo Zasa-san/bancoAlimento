@@ -11,15 +11,24 @@ const ROLE_OPTIONS = USER_ROLES.map((role) => ({
 interface UserFieldsProps {
   children?: ReactNode;
   isSelf?: boolean;
+  emailReadOnly?: boolean;
 }
 
-const UserFields = ({ children, isSelf = false }: UserFieldsProps) => (
+const UserFields = ({
+  children,
+  isSelf = false,
+  emailReadOnly = false,
+}: UserFieldsProps) => (
   <>
     <Form.Item name="name" label="Nombre">
       <Input />
     </Form.Item>
-    <Form.Item name="email" label="Email">
-      <Input autoComplete="email" />
+    <Form.Item
+      name="email"
+      label="Email"
+      extra={emailReadOnly ? "El email no se puede modificar." : undefined}
+    >
+      <Input autoComplete="email" disabled={emailReadOnly} />
     </Form.Item>
     {children}
     <Form.Item name="phone" label="Teléfono">
