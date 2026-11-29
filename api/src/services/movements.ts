@@ -1,3 +1,4 @@
+import escapeRegExp from "lodash.escaperegexp";
 import mongoose from "mongoose";
 import type { QueryFilter, Types } from "mongoose";
 
@@ -220,6 +221,16 @@ const listMovements = async (
 
   if (query.productId) {
     filter.product = query.productId;
+  }
+
+  if (query.search) {
+    const products = await Product.find({
+      name: { $regex: escapeRegExp(query.search), $options: "i" },
+    })
+      .select("_id")
+      .lean();
+
+    filter.product = { $in: products.map((product) => product._id) };
   }
 
   if (query.type) {

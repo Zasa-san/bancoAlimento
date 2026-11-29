@@ -86,6 +86,27 @@ describe("stock movements history", () => {
     expect(combined.body.total).toBe(1);
   });
 
+  it("searches movements by product name", async () => {
+    await createMovement({
+      product: arroz.id,
+      createdBy: userId,
+      expiryMonth: monthFromNow(3),
+    });
+    await createMovement({
+      product: fideos.id,
+      createdBy: userId,
+      expiryMonth: monthFromNow(4),
+    });
+
+    const res = await request(app)
+      .get("/movements?search=FID")
+      .set("Cookie", cookie);
+
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(1);
+    expect(res.body.movements[0].product.name).toBe("Fideos");
+  });
+
   it("paginates and sorts by newest first", async () => {
     for (let i = 0; i < 3; i += 1) {
       await createMovement({

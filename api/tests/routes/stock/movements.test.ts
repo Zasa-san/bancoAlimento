@@ -210,6 +210,33 @@ describe("stock movements creation", () => {
     expect(await StockMovement.countDocuments()).toBe(1);
   });
 
+  it("rejects a negative egress quantity", async () => {
+    const expiryMonth = monthFromNow(3);
+    await createMovement({
+      product: product.id,
+      createdBy: userId,
+      quantity: 10,
+      expiryMonth,
+    });
+
+    const res = await request(app)
+      .post("/movements/out")
+      .set("Cookie", cookie)
+      .send({
+        product: product.id,
+        quantity: -1,
+        expiryDate: `${expiryMonth}-15`,
+        reason: "loss",
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("VALIDATION");
+
+    const stock = await request(app).get("/stock").set("Cookie", cookie);
+
+    expect(stock.body.lots[0].quantity).toBe(10);
+  });
+
   it("returns 404 when the lot has no stock", async () => {
     const res = await request(app)
       .post("/movements/out")
@@ -291,6 +318,10 @@ describe("stock movements creation", () => {
       request(app)
         .post("/movements/in")
         .set("Cookie", cookie)
+        .send({ ...valid, quantity: 1.5 }),
+      request(app)
+        .post("/movements/in")
+        .set("Cookie", cookie)
         .send({ ...valid, expiryDate: "2027-13-40" }),
       request(app)
         .post("/movements/in")
@@ -321,6 +352,10 @@ describe("stock movements creation", () => {
         .post("/movements/out")
         .set("Cookie", cookie)
         .send({ ...valid, reason: "donation" }),
+      request(app)
+        .post("/movements/out")
+        .set("Cookie", cookie)
+        .send({ ...valid, quantity: 1.5 }),
       request(app).post("/movements/out").set("Cookie", cookie).send({
         product: product.id,
         quantity: 5,

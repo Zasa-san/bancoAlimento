@@ -3,7 +3,7 @@ import { z } from "zod";
 import { STOCK_MOVEMENT_TYPES, STOCK_OUT_REASONS } from "../models/index.js";
 import { objectIdSchema } from "./common.js";
 
-const quantitySchema = z.number().positive();
+const quantitySchema = z.number().int().positive();
 const expiryDateSchema = z.iso.date();
 const notesSchema = z.string().trim().max(500).optional();
 
@@ -27,6 +27,7 @@ const stockMovementsQuerySchema = z
   .object({
     page: pageSchema,
     pageSize: pageSizeSchema,
+    search: z.string().trim().max(100).optional(),
     productId: objectIdSchema.optional(),
     type: z.enum(STOCK_MOVEMENT_TYPES).optional(),
     sortDir: z.enum(["asc", "desc"]).default("desc"),
