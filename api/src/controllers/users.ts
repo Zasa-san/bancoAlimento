@@ -1,6 +1,5 @@
-import type { Request, RequestHandler } from "express";
+import type { RequestHandler } from "express";
 
-import { ERROR_CODES, UnauthorizedError } from "../errors/index.js";
 import type {
   ChangePasswordInput,
   CreateUserInput,
@@ -17,24 +16,7 @@ import {
   updateUser,
 } from "../services/index.js";
 import { toUserDto } from "../types/index.js";
-import type { UserDto } from "../types/index.js";
-
-const getActor = (req: Request): UserDto => {
-  if (!req.user) {
-    throw new UnauthorizedError(
-      "Authentication required",
-      ERROR_CODES.AUTH_REQUIRED,
-    );
-  }
-
-  return req.user;
-};
-
-const getParam = (req: Request, name: string): string => {
-  const value = req.params[name];
-
-  return typeof value === "string" ? value : "";
-};
+import { getActor, getParam } from "./helpers.js";
 
 const listUsersController: RequestHandler = async (_req, res) => {
   const users = await listUsers();

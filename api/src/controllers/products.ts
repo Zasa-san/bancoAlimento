@@ -1,4 +1,4 @@
-import type { Request, RequestHandler } from "express";
+import type { RequestHandler } from "express";
 
 import type {
   CreateProductInput,
@@ -12,12 +12,7 @@ import {
   updateProduct,
 } from "../services/index.js";
 import { toProductDto } from "../types/index.js";
-
-const getParam = (req: Request, name: string): string => {
-  const value = req.params[name];
-
-  return typeof value === "string" ? value : "";
-};
+import { getParam } from "./helpers.js";
 
 const listProductsController: RequestHandler = async (_req, res) => {
   const products = await listProducts();
