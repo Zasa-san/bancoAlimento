@@ -4,12 +4,18 @@ export {
   meController,
 } from "./authentication.js";
 export {
+  createEgressController,
+  createIngressController,
+  listMovementsController,
+} from "./movements.js";
+export {
   createProductController,
   deleteProductController,
   getProductController,
   listProductsController,
   updateProductController,
 } from "./products.js";
+export { getStockController, listStockController } from "./stock.js";
 export {
   changeOwnPasswordController,
   createUserController,

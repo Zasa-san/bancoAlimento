@@ -6,6 +6,15 @@ export {
   type UpdateProductInput,
 } from "./products.js";
 export {
+  createStockInSchema,
+  type CreateStockInInput,
+  createStockOutSchema,
+  type CreateStockOutInput,
+  stockMovementsQuerySchema,
+  type StockMovementsQuery,
+} from "./movements.js";
+export { stockListQuerySchema, type StockListQuery } from "./stock.js";
+export {
   changePasswordSchema,
   type ChangePasswordInput,
   createUserSchema,

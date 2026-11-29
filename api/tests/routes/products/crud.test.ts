@@ -2,19 +2,27 @@ import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { app } from "../../../src/app.js";
-import { Product } from "../../../src/models/index.js";
-import { createProduct, createSession } from "../../helpers/factories.js";
+import { Product, StockLot } from "../../../src/models/index.js";
+import {
+  createMovement,
+  createProduct,
+  createSession,
+  monthFromNow,
+} from "../../helpers/factories.js";
 
 const PASSWORD = "secret123";
 
 describe("coordinator product CRUD", () => {
   let cookie: string;
+  let userId: string;
 
   beforeEach(async () => {
-    ({ cookie } = await createSession({
+    const session = await createSession({
       email: "coord@banco.org",
       password: PASSWORD,
-    }));
+    });
+    cookie = session.cookie;
+    userId = session.user.id;
   });
 
   it("creates a product", async () => {
@@ -121,6 +129,26 @@ describe("coordinator product CRUD", () => {
     });
   });
 
+  it("syncs the denormalized name in stock lots when renaming", async () => {
+    const target = await createProduct({ name: "Arroz", unit: "kg" });
+    await createMovement({
+      product: target.id,
+      createdBy: userId,
+      expiryMonth: monthFromNow(3),
+    });
+
+    const res = await request(app)
+      .patch(`/products/${target.id}`)
+      .set("Cookie", cookie)
+      .send({ name: "Arroz integral" });
+
+    expect(res.status).toBe(200);
+
+    const lot = await StockLot.findOne({ product: target._id });
+
+    expect(lot?.productName).toBe("Arroz integral");
+  });
+
   it("returns 409 when updating to a name already in use", async () => {
     const first = await createProduct({ name: "Arroz" });
     const second = await createProduct({ name: "Fideos" });
@@ -187,6 +215,19 @@ describe("coordinator product CRUD", () => {
 
     expect(get.status).toBe(404);
     expect(get.body.error.code).toBe("PRODUCT_NOT_FOUND");
+  });
+
+  it("returns 409 when deleting a product with stock movements", async () => {
+    const target = await createProduct();
+    await createMovement({ product: target.id, createdBy: userId });
+
+    const res = await request(app)
+      .delete(`/products/${target.id}`)
+      .set("Cookie", cookie);
+
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("PRODUCT_IN_USE");
+    expect(await Product.findById(target.id)).not.toBeNull();
   });
 
   it("returns 404 when deleting an unknown product", async () => {

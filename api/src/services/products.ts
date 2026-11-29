@@ -1,7 +1,7 @@
-import { isValidObjectId, mongo } from "mongoose";
+import mongoose, { isValidObjectId, mongo } from "mongoose";
 
 import { ConflictError, ERROR_CODES, NotFoundError } from "../errors/index.js";
-import { Product } from "../models/index.js";
+import { Product, StockLot, StockMovement } from "../models/index.js";
 import type { ProductDocument } from "../models/index.js";
 import type {
   CreateProductInput,
@@ -78,8 +78,9 @@ const updateProduct = async (
   input: UpdateProductInput,
 ): Promise<ProductDocument> => {
   const product = await findProductOrFail(id);
+  const nameChanged = input.name !== undefined && input.name !== product.name;
 
-  if (input.name !== undefined && input.name !== product.name) {
+  if (nameChanged && input.name !== undefined) {
     await assertNameAvailable(input.name, product.id);
   }
 
@@ -95,8 +96,20 @@ const updateProduct = async (
     product.active = input.active;
   }
 
+  const session = await mongoose.startSession();
+
   try {
-    await product.save();
+    await session.withTransaction(async () => {
+      await product.save({ session });
+
+      if (nameChanged) {
+        await StockLot.updateMany(
+          { product: product._id },
+          { productName: product.name },
+          { session },
+        );
+      }
+    });
   } catch (err) {
     if (isDuplicateKeyError(err)) {
       throw new ConflictError(
@@ -106,6 +119,8 @@ const updateProduct = async (
     }
 
     throw err;
+  } finally {
+    await session.endSession();
   }
 
   return product;
@@ -113,6 +128,15 @@ const updateProduct = async (
 
 const deleteProduct = async (id: string): Promise<void> => {
   const product = await findProductOrFail(id);
+
+  const hasMovements = await StockMovement.exists({ product: product._id });
+
+  if (hasMovements) {
+    throw new ConflictError(
+      "Cannot delete a product with stock movements",
+      ERROR_CODES.PRODUCT_IN_USE,
+    );
+  }
 
   await product.deleteOne();
 };

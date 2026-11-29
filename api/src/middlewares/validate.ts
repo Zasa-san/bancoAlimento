@@ -4,7 +4,6 @@ import type { ZodType } from "zod";
 interface ValidateSchemas {
   body?: ZodType;
   params?: ZodType;
-  query?: ZodType;
 }
 
 const validate =
@@ -17,10 +16,6 @@ const validate =
 
       if (schemas.params) {
         Object.assign(req.params, schemas.params.parse(req.params));
-      }
-
-      if (schemas.query) {
-        Object.assign(req.query, schemas.query.parse(req.query));
       }
 
       next();
