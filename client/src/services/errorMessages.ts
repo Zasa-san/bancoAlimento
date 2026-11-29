@@ -11,6 +11,14 @@ const ERROR_MESSAGES: Partial<Record<string, string>> = {
   [API_ERROR_CODES.USER_NOT_FOUND]: "Usuario no encontrado",
   [API_ERROR_CODES.PRODUCT_NOT_FOUND]: "Producto no encontrado",
   [API_ERROR_CODES.PRODUCT_NAME_IN_USE]: "Ya existe un producto con ese nombre",
+  [API_ERROR_CODES.PRODUCT_IN_USE]:
+    "No se puede eliminar un producto con movimientos de stock",
+  [API_ERROR_CODES.PRODUCT_INACTIVE]:
+    "El producto está desactivado; no admite nuevos ingresos",
+  [API_ERROR_CODES.STOCK_NOT_FOUND]:
+    "No hay stock para ese producto y mes de vencimiento",
+  [API_ERROR_CODES.STOCK_INSUFFICIENT]:
+    "La cantidad supera el stock disponible del lote",
   [API_ERROR_CODES.FORBIDDEN]: "No tenés permisos para realizar esta acción",
   [API_ERROR_CODES.AUTH_REQUIRED]:
     "Tu sesión expiró. Iniciá sesión nuevamente.",
